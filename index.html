@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SignalStack Dashboard</title>
+  <title>Week Squeeze Dashboard</title>
   <meta name="description" content="Weekly automation dashboard">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body data-theme="dark">
+<body data-theme="sand">
   <section id="loginScreen" class="login-screen">
     <div class="login-card card">
       <p class="eyebrow">Login</p>
-      <h1 class="login-title">SignalStack</h1>
+      <h1 class="login-title">Week Squeeze</h1>
       <p class="login-text">Use your account to open the dashboard.</p>
       <form id="loginForm" class="login-form">
         <label>
@@ -36,7 +36,7 @@
       <header class="hero card">
         <div class="hero-copy">
           <p class="eyebrow">Dashboard</p>
-          <h1>SignalStack</h1>
+          <h1>Week Squeeze</h1>
           <p class="hero-text">Weekly automation tracker</p>
         </div>
 
@@ -54,7 +54,15 @@
             </label>
 
             <div class="toolbar-buttons">
-              <button id="themeToggle" class="btn btn-secondary" type="button">Light mode</button>
+              <label class="toolbar-field theme-field">
+                <span>Theme</span>
+                <select id="themeSelect">
+                  <option value="sand">Warm beige</option>
+                  <option value="ivory">Soft ivory</option>
+                  <option value="sage">Calm sage</option>
+                  <option value="night">Deep night</option>
+                </select>
+              </label>
               <button id="exportBtn" class="btn btn-secondary" type="button">Export</button>
               <button id="importBtn" class="btn btn-secondary" type="button">Import</button>
               <button id="logoutBtn" class="btn btn-ghost" type="button">Logout</button>
@@ -99,8 +107,19 @@
                     <select id="projectSelect" required></select>
                   </label>
                   <label>
+                    <span>Reporter name</span>
+                    <select id="reporterSelect" required></select>
+                  </label>
+                </div>
+
+                <div class="form-row">
+                  <label>
                     <span>Meeting Tuesday</span>
                     <input id="meetingDateInput" type="date" required>
+                  </label>
+                  <label>
+                    <span>Logged time</span>
+                    <input id="loggedTimePreview" type="text" readonly>
                   </label>
                 </div>
 
@@ -201,6 +220,16 @@
                     <button id="addProjectBtn" class="btn btn-secondary" type="button">Add project</button>
                   </div>
                   <div id="projectManagerList" class="project-manager-list"></div>
+                </div>
+
+                <div class="feature-item">
+                  <strong>Reporter options</strong>
+                  <p>Add reporter names for the reporting form.</p>
+                  <div class="inline-tools">
+                    <input id="newReporterInput" type="text" placeholder="New reporter name">
+                    <button id="addReporterBtn" class="btn btn-secondary" type="button">Add reporter</button>
+                  </div>
+                  <div id="reporterManagerList" class="project-manager-list"></div>
                 </div>
 
                 <div class="feature-item">

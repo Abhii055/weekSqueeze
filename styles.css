@@ -1,18 +1,18 @@
 :root {
-  --bg: #07111f;
-  --panel: rgba(9, 17, 30, 0.78);
-  --panel-border: rgba(150, 188, 255, 0.12);
-  --text: #eff4ff;
-  --muted: #9fb1d1;
-  --muted-strong: #c8d7f2;
-  --accent: #7ef0c4;
-  --accent-2: #79a8ff;
-  --accent-3: #f4b06d;
-  --danger: #ff8f8f;
-  --grid: rgba(255, 255, 255, 0.08);
-  --track: rgba(255, 255, 255, 0.06);
-  --bar-fade: rgba(255, 255, 255, 0.9);
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  --bg: #eadfce;
+  --panel: rgba(255, 251, 245, 0.86);
+  --panel-border: rgba(124, 93, 65, 0.12);
+  --text: #3e2d20;
+  --muted: #8f735b;
+  --muted-strong: #644f3d;
+  --accent: #9a6b3f;
+  --accent-2: #6f8ea7;
+  --accent-3: #b38752;
+  --danger: #b96058;
+  --grid: rgba(62, 45, 32, 0.08);
+  --track: rgba(62, 45, 32, 0.08);
+  --bar-fade: rgba(111, 142, 167, 0.28);
+  --shadow: 0 24px 60px rgba(95, 71, 48, 0.12);
   --radius-xl: 28px;
   --radius-lg: 22px;
   --radius-md: 16px;
@@ -20,21 +20,72 @@
   --font-body: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
 }
 
-body[data-theme="light"] {
-  --bg: #f3f6fb;
-  --panel: rgba(255, 255, 255, 0.85);
-  --panel-border: rgba(48, 79, 124, 0.12);
-  --text: #132238;
-  --muted: #667a94;
-  --muted-strong: #3d516a;
-  --accent: #1d9d78;
-  --accent-2: #416ee5;
-  --accent-3: #c48129;
-  --danger: #cb5656;
-  --grid: rgba(19, 34, 56, 0.08);
-  --track: rgba(19, 34, 56, 0.08);
-  --bar-fade: rgba(65, 110, 229, 0.3);
-  --shadow: 0 24px 60px rgba(53, 76, 108, 0.12);
+body[data-theme="sand"] {
+  --bg: #eadfce;
+  --panel: rgba(255, 251, 245, 0.86);
+  --panel-border: rgba(124, 93, 65, 0.12);
+  --text: #3e2d20;
+  --muted: #8f735b;
+  --muted-strong: #644f3d;
+  --accent: #9a6b3f;
+  --accent-2: #6f8ea7;
+  --accent-3: #b38752;
+  --danger: #b96058;
+  --grid: rgba(62, 45, 32, 0.08);
+  --track: rgba(62, 45, 32, 0.08);
+  --bar-fade: rgba(111, 142, 167, 0.28);
+  --shadow: 0 24px 60px rgba(95, 71, 48, 0.12);
+}
+
+body[data-theme="ivory"] {
+  --bg: #f7f2e8;
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-border: rgba(122, 116, 94, 0.12);
+  --text: #2f342f;
+  --muted: #7b7b69;
+  --muted-strong: #505447;
+  --accent: #9c7a38;
+  --accent-2: #6a84b0;
+  --accent-3: #b28a58;
+  --danger: #bd645f;
+  --grid: rgba(47, 52, 47, 0.08);
+  --track: rgba(47, 52, 47, 0.08);
+  --bar-fade: rgba(106, 132, 176, 0.26);
+  --shadow: 0 24px 60px rgba(94, 88, 72, 0.12);
+}
+
+body[data-theme="sage"] {
+  --bg: #dfe7dc;
+  --panel: rgba(248, 251, 246, 0.88);
+  --panel-border: rgba(90, 109, 86, 0.12);
+  --text: #274032;
+  --muted: #617768;
+  --muted-strong: #445849;
+  --accent: #5e7f58;
+  --accent-2: #5e83a2;
+  --accent-3: #9b8b57;
+  --danger: #b26261;
+  --grid: rgba(39, 64, 50, 0.08);
+  --track: rgba(39, 64, 50, 0.08);
+  --bar-fade: rgba(94, 131, 162, 0.26);
+  --shadow: 0 24px 60px rgba(71, 95, 75, 0.12);
+}
+
+body[data-theme="night"] {
+  --bg: #121923;
+  --panel: rgba(18, 26, 38, 0.88);
+  --panel-border: rgba(159, 186, 216, 0.14);
+  --text: #eef4ff;
+  --muted: #9aaec7;
+  --muted-strong: #c5d4e9;
+  --accent: #8cc7b1;
+  --accent-2: #80a6de;
+  --accent-3: #d2a36c;
+  --danger: #e18a82;
+  --grid: rgba(255, 255, 255, 0.08);
+  --track: rgba(255, 255, 255, 0.08);
+  --bar-fade: rgba(255, 255, 255, 0.28);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.26);
 }
 
 * {
@@ -51,8 +102,8 @@ body {
   font-family: var(--font-body);
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(121, 168, 255, 0.16), transparent 28%),
-    radial-gradient(circle at 85% 15%, rgba(126, 240, 196, 0.08), transparent 24%),
+    radial-gradient(circle at top left, rgba(154, 107, 63, 0.12), transparent 28%),
+    radial-gradient(circle at 85% 15%, rgba(111, 142, 167, 0.1), transparent 24%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%);
 }
 
@@ -197,12 +248,12 @@ label span {
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-body[data-theme="light"] .hero-kpi,
-body[data-theme="light"] .insight-item,
-body[data-theme="light"] .recommendation-item,
-body[data-theme="light"] .feature-item,
-body[data-theme="light"] .project-pill,
-body[data-theme="light"] .banner {
+body:not([data-theme="night"]) .hero-kpi,
+body:not([data-theme="night"]) .insight-item,
+body:not([data-theme="night"]) .recommendation-item,
+body:not([data-theme="night"]) .feature-item,
+body:not([data-theme="night"]) .project-pill,
+body:not([data-theme="night"]) .banner {
   background: rgba(19, 34, 56, 0.03);
   border-color: rgba(19, 34, 56, 0.08);
 }
@@ -251,9 +302,9 @@ textarea {
   padding: 14px 16px;
 }
 
-body[data-theme="light"] select,
-body[data-theme="light"] input,
-body[data-theme="light"] textarea {
+body:not([data-theme="night"]) select,
+body:not([data-theme="night"]) input,
+body:not([data-theme="night"]) textarea {
   background: rgba(19, 34, 56, 0.03);
 }
 
@@ -320,7 +371,7 @@ button:focus {
   cursor: grab;
 }
 
-body[data-theme="light"] .drag-handle {
+body:not([data-theme="night"]) .drag-handle {
   border-color: rgba(19, 34, 56, 0.12);
 }
 
@@ -351,7 +402,7 @@ body[data-theme="light"] .drag-handle {
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-body[data-theme="light"] .metric-tile {
+body:not([data-theme="night"]) .metric-tile {
   background: rgba(19, 34, 56, 0.03);
   border-color: rgba(19, 34, 56, 0.08);
 }
@@ -394,7 +445,7 @@ body[data-theme="light"] .metric-tile {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-body[data-theme="light"] .btn-secondary {
+body:not([data-theme="night"]) .btn-secondary {
   background: rgba(19, 34, 56, 0.05);
 }
 
@@ -408,7 +459,7 @@ body[data-theme="light"] .btn-secondary {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-body[data-theme="light"] .view-switch {
+body:not([data-theme="night"]) .view-switch {
   background: rgba(19, 34, 56, 0.04);
 }
 
@@ -540,7 +591,7 @@ canvas {
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-body[data-theme="light"] .manager-row {
+body:not([data-theme="night"]) .manager-row {
   background: rgba(19, 34, 56, 0.03);
   border-color: rgba(19, 34, 56, 0.08);
 }
@@ -602,8 +653,8 @@ td {
   vertical-align: top;
 }
 
-body[data-theme="light"] th,
-body[data-theme="light"] td {
+body:not([data-theme="night"]) th,
+body:not([data-theme="night"]) td {
   border-bottom-color: rgba(19, 34, 56, 0.06);
 }
 

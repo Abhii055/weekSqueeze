@@ -1,24 +1,28 @@
-const STORAGE_KEY = "signalstack.entries.v2";
+const STORAGE_KEY = "signalstack.entries.v3";
 const PROJECTS_KEY = "signalstack.projects.v1";
-const WIDGETS_KEY = "signalstack.widgets.v2";
-const THEME_KEY = "signalstack.theme.v1";
+const REPORTERS_KEY = "signalstack.reporters.v1";
+const WIDGETS_KEY = "signalstack.widgets.v3";
+const THEME_KEY = "signalstack.theme.v2";
 const ADMIN_KEY_STORAGE = "signalstack.adminkey.v1";
 const LOGIN_KEY = "signalstack.login.v2";
 const LOGIN_VALUE = "DEVOP";
 
 const SAMPLE_ENTRIES = [];
 const DEFAULT_PROJECTS = ["Platform QA", "Identity Service", "Billing Flow"];
-const DEFAULT_WIDGET_ORDER = ["metrics", "summary", "growth", "status", "projects", "actions", "ledger", "trend"];
-const PROJECT_COLORS = ["#56c9a7", "#5f8ef7", "#f0a760", "#ea7f7f", "#8f7cf0", "#5cbfd8"];
+const DEFAULT_REPORTERS = ["DEVOP", "Rahul", "Aisha"];
+const DEFAULT_WIDGET_ORDER = ["projects", "ledger", "metrics", "summary", "growth", "status", "actions", "trend"];
+const PROJECT_COLORS = ["#c78a55", "#6888b8", "#8da56b", "#b76d64", "#9d7cc1", "#4f9da6"];
+const THEMES = ["sand", "ivory", "sage", "night"];
 
 const state = {
   entries: [],
   projects: [],
+  reporters: [],
   widgetOrder: [...DEFAULT_WIDGET_ORDER],
   weekFilter: "latest",
   view: "overview",
   search: "",
-  theme: "dark",
+  theme: "sand",
   draggingWidget: ""
 };
 
@@ -35,7 +39,9 @@ const els = {
   heroHealthLabel: document.getElementById("heroHealthLabel"),
   widgetBoard: document.getElementById("widgetBoard"),
   projectSelect: document.getElementById("projectSelect"),
+  reporterSelect: document.getElementById("reporterSelect"),
   meetingDateInput: document.getElementById("meetingDateInput"),
+  loggedTimePreview: document.getElementById("loggedTimePreview"),
   weekStartPreview: document.getElementById("weekStartPreview"),
   weekEndPreview: document.getElementById("weekEndPreview"),
   entryForm: document.getElementById("entryForm"),
@@ -49,12 +55,15 @@ const els = {
   adminStatus: document.getElementById("adminStatus"),
   resetBtn: document.getElementById("resetBtn"),
   searchInput: document.getElementById("searchInput"),
-  themeToggle: document.getElementById("themeToggle"),
+  themeSelect: document.getElementById("themeSelect"),
   importFileInput: document.getElementById("importFileInput"),
   logoutBtn: document.getElementById("logoutBtn"),
   addProjectBtn: document.getElementById("addProjectBtn"),
   newProjectInput: document.getElementById("newProjectInput"),
-  projectManagerList: document.getElementById("projectManagerList")
+  projectManagerList: document.getElementById("projectManagerList"),
+  addReporterBtn: document.getElementById("addReporterBtn"),
+  newReporterInput: document.getElementById("newReporterInput"),
+  reporterManagerList: document.getElementById("reporterManagerList")
 };
 
 function loadEntries() {
@@ -99,6 +108,27 @@ function saveProjects() {
   localStorage.setItem(PROJECTS_KEY, JSON.stringify(state.projects));
 }
 
+function loadReporters() {
+  const raw = localStorage.getItem(REPORTERS_KEY);
+  if (!raw) {
+    state.reporters = [...DEFAULT_REPORTERS];
+    saveReporters();
+    return;
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    state.reporters = Array.isArray(parsed) ? parsed : [...DEFAULT_REPORTERS];
+  } catch {
+    state.reporters = [...DEFAULT_REPORTERS];
+    saveReporters();
+  }
+}
+
+function saveReporters() {
+  localStorage.setItem(REPORTERS_KEY, JSON.stringify(state.reporters));
+}
+
 function loadWidgetOrder() {
   const raw = localStorage.getItem(WIDGETS_KEY);
   if (!raw) {
@@ -122,7 +152,7 @@ function saveWidgetOrder() {
 
 function loadTheme() {
   const savedTheme = localStorage.getItem(THEME_KEY);
-  state.theme = savedTheme === "light" ? "light" : "dark";
+  state.theme = THEMES.includes(savedTheme) ? savedTheme : "sand";
   applyTheme();
 }
 
@@ -132,7 +162,9 @@ function saveTheme() {
 
 function applyTheme() {
   els.body.dataset.theme = state.theme;
-  els.themeToggle.textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+  if (els.themeSelect) {
+    els.themeSelect.value = state.theme;
+  }
 }
 
 function getAdminKey() {
@@ -190,6 +222,23 @@ function formatDate(date) {
   return date.toISOString().slice(0, 10);
 }
 
+function formatDateTime(value) {
+  if (!value) {
+    return "-";
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return date.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
 function getWeekFromTuesday(tuesdayValue) {
   const meetingDate = new Date(`${tuesdayValue}T00:00:00`);
   if (Number.isNaN(meetingDate.getTime()) || meetingDate.getDay() !== 2) {
@@ -210,6 +259,7 @@ function updateWeekPreview() {
   const range = getWeekFromTuesday(els.meetingDateInput.value);
   els.weekStartPreview.value = range ? range.weekStart : "";
   els.weekEndPreview.value = range ? range.weekEnd : "";
+  els.loggedTimePreview.value = formatDateTime(new Date().toISOString());
 }
 
 function getWeeks(entries) {
@@ -220,12 +270,7 @@ function getSelectedWeek(weeks) {
   if (!weeks.length) {
     return "";
   }
-
-  if (state.weekFilter === "latest") {
-    return weeks[weeks.length - 1];
-  }
-
-  return state.weekFilter;
+  return state.weekFilter === "latest" ? weeks[weeks.length - 1] : state.weekFilter;
 }
 
 function getEntriesForWeek(entries, weekEnd) {
@@ -324,6 +369,10 @@ function getSummary(entry) {
     lines.push(`Next week plan: ${entry.nextWeekPlan}.`);
   }
 
+  if (entry.reporterName || entry.submittedAt) {
+    lines.push(`Reported by ${entry.reporterName || "Unknown"} at ${formatDateTime(entry.submittedAt)}.`);
+  }
+
   return lines.join(" ");
 }
 
@@ -361,6 +410,13 @@ function populateProjectOptions() {
   ].join("");
 }
 
+function populateReporterOptions() {
+  els.reporterSelect.innerHTML = [
+    '<option value="">Select reporter</option>',
+    ...state.reporters.map((reporter) => `<option value="${reporter}">${reporter}</option>`)
+  ].join("");
+}
+
 function renderProjectManager() {
   if (!state.projects.length) {
     els.projectManagerList.innerHTML = '<p class="empty-copy">No projects added yet.</p>';
@@ -375,6 +431,20 @@ function renderProjectManager() {
   `).join("");
 }
 
+function renderReporterManager() {
+  if (!state.reporters.length) {
+    els.reporterManagerList.innerHTML = '<p class="empty-copy">No reporters added yet.</p>';
+    return;
+  }
+
+  els.reporterManagerList.innerHTML = state.reporters.map((reporter) => `
+    <div class="manager-row">
+      <span>${reporter}</span>
+      <button class="icon-btn remove-reporter-btn" type="button" data-reporter-name="${reporter}">Remove reporter</button>
+    </div>
+  `).join("");
+}
+
 function renderWidgetBoard() {
   const widgetMeta = {
     metrics: { title: "Key metrics", wide: true, content: '<div id="metricGrid" class="metric-grid"></div>' },
@@ -384,7 +454,7 @@ function renderWidgetBoard() {
     status: { title: "Project status", wide: false, content: '<div class="section-head"><div><p class="section-kicker">Status</p><h2>Project Status</h2></div></div><div class="donut-wrap"><canvas id="statusChart" width="320" height="320" aria-label="Status chart"></canvas><div id="statusLegend" class="legend"></div></div>' },
     projects: { title: "Current projects", wide: true, content: '<div class="section-head"><div><p class="section-kicker">Projects</p><h2>Current Projects</h2></div></div><div id="projectRail" class="project-rail"></div>' },
     actions: { title: "Next actions", wide: false, content: '<div class="section-head"><div><p class="section-kicker">Action</p><h2>What To Do Next</h2></div></div><div id="recommendations" class="recommendation-list"></div>' },
-    ledger: { title: "Weekly reports", wide: true, content: '<div class="section-head section-head-tight"><div><p class="section-kicker">Reports</p><h2>Weekly Reports</h2></div><label class="search-field"><span>Search</span><input id="searchInput" type="search" placeholder="Project name"></label></div><div class="table-wrap"><table><thead><tr><th>Project</th><th>Last Week</th><th>This Week</th><th>Delta</th><th>Failed</th><th>Fixes</th><th>Status</th><th>Summary</th><th>Action</th></tr></thead><tbody id="tableBody"></tbody></table></div>' }
+    ledger: { title: "Weekly reports", wide: true, content: '<div class="section-head section-head-tight"><div><p class="section-kicker">Reports</p><h2>Weekly Reports</h2></div><label class="search-field"><span>Search</span><input id="searchInput" type="search" placeholder="Project name"></label></div><div class="table-wrap"><table><thead><tr><th>Project</th><th>Reporter</th><th>Logged At</th><th>Last Week</th><th>This Week</th><th>Delta</th><th>Failed</th><th>Fixes</th><th>Status</th><th>Summary</th><th>Action</th></tr></thead><tbody id="tableBody"></tbody></table></div>' }
   };
 
   els.widgetBoard.innerHTML = state.widgetOrder.map((widgetId) => {
@@ -522,6 +592,7 @@ function renderProjects(currentEntries) {
 
 function renderRecommendations(currentEntries) {
   const items = [];
+
   currentEntries.filter((entry) => getStatus(entry) === "blocked").forEach((entry) => {
     items.push({
       title: `Work on ${entry.project}`,
@@ -539,7 +610,7 @@ function renderRecommendations(currentEntries) {
   currentEntries.filter((entry) => entry.nextWeekPlan.trim()).slice(0, 2).forEach((entry) => {
     items.push({
       title: `${entry.project} next week`,
-      body: entry.nextWeekPlan
+      body: `${entry.nextWeekPlan} This was reported by ${entry.reporterName || "Unknown"} at ${formatDateTime(entry.submittedAt)}.`
     });
   });
 
@@ -561,7 +632,7 @@ function renderRecommendations(currentEntries) {
 function renderTable(currentEntries) {
   const filtered = currentEntries.filter((entry) => entry.project.toLowerCase().includes(state.search.trim().toLowerCase()));
   if (!filtered.length) {
-    els.tableBody.innerHTML = '<tr><td colspan="9" class="empty-row">No reports found for this week.</td></tr>';
+    els.tableBody.innerHTML = '<tr><td colspan="11" class="empty-row">No reports found for this week.</td></tr>';
     return;
   }
 
@@ -572,6 +643,8 @@ function renderTable(currentEntries) {
     return `
       <tr>
         <td><strong>${entry.project}</strong></td>
+        <td>${entry.reporterName || "-"}</td>
+        <td>${formatDateTime(entry.submittedAt)}</td>
         <td>${formatNumber(entry.totalScriptsLastWeek)}</td>
         <td>${formatNumber(entry.totalScriptsCurrent)}</td>
         <td class="${deltaClass}">${delta >= 0 ? "+" : ""}${formatNumber(delta)}</td>
@@ -822,7 +895,9 @@ function bindWidgetDragEvents() {
 function render() {
   populateWeekFilter();
   populateProjectOptions();
+  populateReporterOptions();
   renderProjectManager();
+  renderReporterManager();
   setAdminStatus(hasAdminKey() ? "Key is set and locked." : "No key set.");
   els.adminKeyInput.disabled = hasAdminKey();
   els.saveKeyBtn.disabled = hasAdminKey();
@@ -842,6 +917,7 @@ function resetForm() {
   els.entryForm.reset();
   els.weekStartPreview.value = "";
   els.weekEndPreview.value = "";
+  els.loggedTimePreview.value = "";
   els.blockersInput.disabled = true;
 }
 
@@ -859,9 +935,17 @@ function handleSubmit(event) {
     return;
   }
 
+  const reporterName = els.reporterSelect.value;
+  if (!reporterName) {
+    alert("Select a reporter name.");
+    return;
+  }
+
+  const loggedAt = new Date().toISOString();
   const entry = {
     id: `e${Date.now()}`,
     project,
+    reporterName,
     weekStart: range.weekStart,
     weekEnd: range.weekEnd,
     totalScriptsLastWeek: Number(document.getElementById("scriptsLastInput").value || 0),
@@ -871,7 +955,7 @@ function handleSubmit(event) {
     blockers: els.blockStatusInput.value === "yes" ? els.blockersInput.value.trim() : "",
     challenges: els.challengesInput.value.trim(),
     nextWeekPlan: els.nextWeekPlanInput.value.trim(),
-    submittedAt: new Date().toISOString().slice(0, 10)
+    submittedAt: loggedAt
   };
 
   state.entries.push(entry);
@@ -886,6 +970,7 @@ function handleSubmit(event) {
 function exportData() {
   const payload = {
     projects: state.projects,
+    reporters: state.reporters,
     entries: state.entries,
     widgetOrder: state.widgetOrder
   };
@@ -908,10 +993,12 @@ function importData(file) {
       } else {
         state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
         state.projects = Array.isArray(parsed.projects) ? parsed.projects : [...DEFAULT_PROJECTS];
+        state.reporters = Array.isArray(parsed.reporters) ? parsed.reporters : [...DEFAULT_REPORTERS];
         state.widgetOrder = Array.isArray(parsed.widgetOrder) ? parsed.widgetOrder : [...DEFAULT_WIDGET_ORDER];
       }
       saveEntries();
       saveProjects();
+      saveReporters();
       saveWidgetOrder();
       state.weekFilter = "latest";
       render();
@@ -939,6 +1026,22 @@ function addProjectOption() {
   render();
 }
 
+function addReporterOption() {
+  const reporter = els.newReporterInput.value.trim();
+  if (!reporter) {
+    return;
+  }
+  if (state.reporters.includes(reporter)) {
+    alert("Reporter already exists.");
+    return;
+  }
+  state.reporters.push(reporter);
+  state.reporters.sort((a, b) => a.localeCompare(b));
+  saveReporters();
+  els.newReporterInput.value = "";
+  render();
+}
+
 function removeProjectOption(project) {
   const hasReports = state.entries.some((entry) => entry.project === project);
   if (hasReports) {
@@ -947,6 +1050,17 @@ function removeProjectOption(project) {
   }
   state.projects = state.projects.filter((item) => item !== project);
   saveProjects();
+  render();
+}
+
+function removeReporterOption(reporter) {
+  const hasReports = state.entries.some((entry) => entry.reporterName === reporter);
+  if (hasReports) {
+    alert("This reporter already has logged reports.");
+    return;
+  }
+  state.reporters = state.reporters.filter((item) => item !== reporter);
+  saveReporters();
   render();
 }
 
@@ -1024,6 +1138,12 @@ function handlePageActions(event) {
   const removeOptionBtn = event.target.closest(".remove-option-btn");
   if (removeOptionBtn) {
     removeProjectOption(removeOptionBtn.dataset.projectName);
+    return;
+  }
+
+  const removeReporterBtn = event.target.closest(".remove-reporter-btn");
+  if (removeReporterBtn) {
+    removeReporterOption(removeReporterBtn.dataset.reporterName);
   }
 }
 
@@ -1057,8 +1177,8 @@ function bindEvents() {
     }
   });
 
-  els.themeToggle.addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
+  els.themeSelect.addEventListener("change", (event) => {
+    state.theme = event.target.value;
     saveTheme();
     applyTheme();
     render();
@@ -1082,6 +1202,7 @@ function bindEvents() {
   });
 
   els.addProjectBtn.addEventListener("click", addProjectOption);
+  els.addReporterBtn.addEventListener("click", addReporterOption);
   document.addEventListener("click", handlePageActions);
 
   document.querySelectorAll(".view-tab").forEach((button) => {
@@ -1092,6 +1213,7 @@ function bindEvents() {
 function init() {
   loadTheme();
   loadProjects();
+  loadReporters();
   loadEntries();
   loadWidgetOrder();
   bindEvents();
