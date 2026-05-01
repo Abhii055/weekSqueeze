@@ -1,6 +1,6 @@
 const STORAGE_KEY = "signalstack.entries.v2";
 const PROJECTS_KEY = "signalstack.projects.v1";
-const WIDGETS_KEY = "signalstack.widgets.v1";
+const WIDGETS_KEY = "signalstack.widgets.v2";
 const THEME_KEY = "signalstack.theme.v1";
 const ADMIN_KEY_STORAGE = "signalstack.adminkey.v1";
 const LOGIN_KEY = "signalstack.login.v2";
@@ -8,7 +8,7 @@ const LOGIN_VALUE = "DEVOP";
 
 const SAMPLE_ENTRIES = [];
 const DEFAULT_PROJECTS = ["Platform QA", "Identity Service", "Billing Flow"];
-const DEFAULT_WIDGET_ORDER = ["metrics", "trend", "summary", "growth", "status", "projects", "actions", "ledger"];
+const DEFAULT_WIDGET_ORDER = ["metrics", "summary", "growth", "status", "projects", "actions", "ledger", "trend"];
 const PROJECT_COLORS = ["#56c9a7", "#5f8ef7", "#f0a760", "#ea7f7f", "#8f7cf0", "#5cbfd8"];
 
 const state = {
